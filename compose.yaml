@@ -1,0 +1,49 @@
+name: nimbus-hw3
+x-app: &app
+  image: nimbus-hw3:1
+  build: .
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://postgres:${INTERNAL}@db/postgres
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: pgvector/pgvector:0.8.0-pg17
+    environment:
+      POSTGRES_PASSWORD: ${INTERNAL}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  service:
+    <<: *app
+    command: uvicorn nimbusdesk.service:app --host 0.0.0.0 --port 8131
+  agent:
+    <<: *app
+    command: uvicorn nimbusdesk.agent:app --host 0.0.0.0 --port 8130
+    environment:
+      <<: *env
+      DOMAIN: http://service:8131
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ./reports:/app/reports
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8140}:8130"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import urllib.request
+          urllib.request.urlopen("http://localhost:8130/")
+      interval: 3s
+      retries: 15
+volumes:
+  pg:

@@ -1,0 +1,23 @@
+{
+  "id": "a",
+  "version": "baseline",
+  "build": "3b55b70af7921ad5",
+  "state": "limit",
+  "first": null,
+  "spans": [
+    {
+      "name": "history",
+      "rows": [],
+      "seconds": 0.0002
+    },
+    {
+      "name": "memory",
+      "rows": [],
+      "seconds": 0.0001
+    }
+  ],
+  "question": "Подготовь: не работает вход",
+  "error": "ValueError",
+  "seconds": 0.0024,
+  "usd": 0
+}
